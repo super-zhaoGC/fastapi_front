@@ -40,6 +40,11 @@
       </div>
     </el-header>
 
+    <!-- 侧边菜单栏 -->
+    <el-aside style="width: 240px; position: fixed; top: 65px; bottom: 0">
+      <Sidebar />
+    </el-aside>
+
     <!-- 主布局区域 -->
     <main style="margin-left: 240px; position: relative; top: 50px">
       <AppMain />
@@ -54,6 +59,7 @@ import { useRoute } from "vue-router"
 import useUserStore from "@/stores/modules/userStore";
 import { ElMessageBox } from "element-plus";
 import AppMain from "@/views/layout/components/AppMain.vue";
+import Sidebar from "./components/sidebar/index.vue";
 
 
 const route = useRoute()
