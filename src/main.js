@@ -14,6 +14,8 @@ import './assets/styles/index.css'
 import store from './stores/index.js'
 //引入自定义图标组件
 import SvgIcon from '@/components/SvgIcon'
+//引入自定义分页组件（<pagination> 标签，页面里不需要再单独 import）
+import Pagination from '@/components/Pagination'
 // 注册 SVG 雪碧图：vite-plugin-svg-icons 通过这个虚拟模块把 src/assets/icons/svg 下的
 // 所有图标编译成 <symbol id="icon-xxx"> 注入到 body，SvgIcon 组件里的 <use href="#icon-xxx"> 才能取到图形。
 // 少了这一行，<use> 引用的是不存在的 id，图标就是空白（不报错，只是看不见）。
@@ -30,10 +32,12 @@ const app = createApp(App)
 // 先安装 Pinia，再安装路由：保证路由首次导航时守卫里能取到已激活的 store
 app.use(store)
 app.use(router)
-app.use(ElementPlus)
+
 
 //注册自定义图标组件
 app.component('svg-icon', SvgIcon)
+//注册自定义分页组件
+app.component('pagination', Pagination)
 //注册VxeUIBase组件库
 app.use(VxeUIBase)
 
