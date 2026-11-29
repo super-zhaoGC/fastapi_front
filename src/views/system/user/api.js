@@ -8,4 +8,12 @@ const selectUserList = (params) => {
   })
 }
 
-export { selectUserList }
+const insertUser = (data) => {
+  return request({
+    url: '/system/user/insert',
+    method: 'post',
+    data: data
+  })
+}
+
+export { selectUserList, insertUser }

@@ -14,7 +14,7 @@
     <!-- 顶部按钮 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="">新增</el-button>
+        <el-button type="primary" plain icon="Plus" @click="handleInsert">新增</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="success" plain icon="Edit" @click="">修改</el-button>
@@ -49,12 +49,82 @@
 
     <!-- 分页组件 -->
     <pagination :total="total" v-model:page="query.pageNum" v-model:limit="query.pageSize" @pagination="getList" />
+
+    <!--  新增或修改用户对话框  -->
+    <vxe-modal :title="title" v-model="open" width="500px" showFooter show-maximize resize>
+      <el-form ref="userRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="用户名" prop="userName">
+          <el-input v-model="form.userName" />
+        </el-form-item>
+        <el-form-item label="性别" prop="sex">
+          <el-radio-group v-model="form.sex">
+            <el-radio :value="0">男</el-radio>
+            <el-radio :value="1">女</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="form.password" placeholder="请输入密码" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div>
+          <el-button type="primary" @click="submitForm">保存</el-button>
+          <el-button @click="open = false">取消</el-button>
+        </div>
+      </template>
+    </vxe-modal>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
-import { selectUserList } from "./api.js";
+import { onMounted, ref, nextTick } from "vue";
+import { selectUserList, insertUser } from "./api.js";
+import { ElMessage } from "element-plus";
+
+const userRef = ref()
+const open = ref(false)
+const title = ref('新增用户')
+
+const form = ref({
+  userId: null,
+  userName: null,
+  sex: null,
+  password: null,
+})
+//表单校验
+const rules = ref({
+  userName: [
+    { required: true, message: '请输入用户名', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' }
+  ]
+})
+
+const handleInsert = () => {
+
+  title.value = '新增用户'
+  open.value = true
+  nextTick(() => {
+    userRef.value && userRef.value.resetFields()
+  })
+}
+
+const submitForm = () => {
+  userRef.value.validate(valid => {
+    if (valid) {
+      if (form.value.userId != null) {
+
+      } else {
+        insertUser(form.value).then(res => {
+          open.value = false
+          ElMessage.success('新增成功')
+          getList()
+        })
+      }
+    }
+  })
+}
 
 //默认头像
 import defaultAvatar from '@/assets/images/profile.jpg'

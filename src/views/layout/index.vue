@@ -16,7 +16,8 @@
 
         <div style="display: flex;align-items: center;">
           <span>欢迎，{{ userStore.name }}</span>
-          <el-button type="text" @click="logout" style="display: flex; padding: 0 20px">
+          <!-- link 替代已废弃的 type="text"（Element Plus 3.0 会移除 text 类型） -->
+          <el-button link type="primary" @click="logout" style="display: flex; padding: 0 20px">
             <svg-icon icon-class="退出登录" />
             <span>退出登录</span>
           </el-button>

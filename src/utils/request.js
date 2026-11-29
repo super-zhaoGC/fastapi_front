@@ -11,6 +11,14 @@ export let isReLogin = {
   show: false
 }
 
+// 构造带 HTTP 状态码和后端响应数据的业务错误对象
+const createBizError = (status, message, data) => {
+  const error = new Error(message)
+  error.status = status
+  error.data = data
+  return error
+}
+
 // 设置 axios 全局默认请求头，统一使用 JSON 格式与 UTF-8 编码
 axios.defaults.headers["Content-Type"] = "application/json;charset=UTF-8"
 

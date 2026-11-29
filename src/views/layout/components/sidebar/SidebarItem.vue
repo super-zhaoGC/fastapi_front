@@ -55,7 +55,6 @@ const props = defineProps({
     default: ''
   }
 })
-console.log(props.basePath);
 
 
 // 计算当前菜单项中"唯一可见子项"的显示逻辑：
