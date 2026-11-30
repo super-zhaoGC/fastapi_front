@@ -16,4 +16,19 @@ const insertUser = (data) => {
   })
 }
 
-export { selectUserList, insertUser }
+const selectUserById = (id) => {
+  return request({
+    url: '/system/user/byUserId/' + id,
+    method: 'get'
+  })
+}
+
+const updateUser = (data) => {
+  return request({
+    url: '/system/user/update',
+    method: 'put',
+    data: data
+  })
+}
+
+export { selectUserList, insertUser, selectUserById, updateUser }

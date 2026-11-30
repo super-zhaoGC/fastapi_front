@@ -17,10 +17,10 @@
         <el-button type="primary" plain icon="Plus" @click="handleInsert">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="success" plain icon="Edit" @click="">修改</el-button>
+        <el-button :disabled="single" type="success" plain icon="Edit" @click="handleUpdate">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="danger" plain icon="Delete" @click="">删除</el-button>
+        <el-button :disabled="single" type="danger" plain icon="Delete" @click="">删除</el-button>
       </el-col>
     </el-row>
 
@@ -42,8 +42,10 @@
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="200">
-        <el-button link type="primary" icon="Edit" @click="">修改</el-button>
-        <el-button link type="danger" icon="Delete" @click="">删除</el-button>
+        <template #default="scope">
+          <el-button type="primary" plain icon="Edit" @click="handleUpdate(scope.row)">修改</el-button>
+          <el-button type="danger" plain icon="Delete" @click="">删除</el-button>
+        </template>
       </el-table-column>
     </el-table>
 
@@ -78,7 +80,7 @@
 
 <script setup>
 import { onMounted, ref, nextTick } from "vue";
-import { selectUserList, insertUser } from "./api.js";
+import { selectUserList, insertUser, selectUserById, updateUser } from "./api.js";
 import { ElMessage } from "element-plus";
 
 const userRef = ref()
@@ -110,11 +112,36 @@ const handleInsert = () => {
   })
 }
 
+const handleUpdate = (row) => {
+  const userId = row?.userId ?? ids.value?.[0]
+  console.log("userid////", userId);
+
+  if (userId == null) {
+    ElMessage.warning('请选择要修改的用户')
+    return
+  }
+  selectUserById(userId).then(res => {
+    nextTick(() => {
+      userRef.value && userRef.value.resetFields()
+    })
+    form.value = res.data
+    open.value = true
+    title.value = '修改用户'
+
+  })
+}
+
 const submitForm = () => {
+
   userRef.value.validate(valid => {
+
     if (valid) {
       if (form.value.userId != null) {
-
+        updateUser(form.value).then(res => {
+          open.value = false
+          ElMessage.success('修改成功')
+          getList()
+        })
       } else {
         insertUser(form.value).then(res => {
           open.value = false
