@@ -31,4 +31,11 @@ const updateUser = (data) => {
   })
 }
 
-export { selectUserList, insertUser, selectUserById, updateUser }
+const batchDeleteUser = (ids) => {
+  return request({
+    url: '/system/user/delete/' + ids,
+    method: 'delete'
+  })
+}
+
+export { selectUserList, insertUser, selectUserById, updateUser, batchDeleteUser }

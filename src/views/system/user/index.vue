@@ -20,7 +20,7 @@
         <el-button :disabled="single" type="success" plain icon="Edit" @click="handleUpdate">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button :disabled="single" type="danger" plain icon="Delete" @click="">删除</el-button>
+        <el-button :disabled="multple" type="danger" plain icon="Delete" @click="handleDelete">删除</el-button>
       </el-col>
     </el-row>
 
@@ -44,7 +44,7 @@
       <el-table-column label="操作" align="center" width="200">
         <template #default="scope">
           <el-button type="primary" plain icon="Edit" @click="handleUpdate(scope.row)">修改</el-button>
-          <el-button type="danger" plain icon="Delete" @click="">删除</el-button>
+          <el-button type="danger" plain icon="Delete" @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -67,6 +67,11 @@
         <el-form-item label="密码" prop="password">
           <el-input v-model="form.password" placeholder="请输入密码" />
         </el-form-item>
+        <el-form-item label="角色" prop="roleId">
+          <el-select v-model="form.roleId" placeholder="请选择角色">
+            <el-option v-for="role in roleList" :key="role.roleId" :label="role.roleName" :value="role.roleId" />
+          </el-select>
+        </el-form-item>
       </el-form>
       <template #footer>
         <div>
@@ -80,8 +85,9 @@
 
 <script setup>
 import { onMounted, ref, nextTick } from "vue";
-import { selectUserList, insertUser, selectUserById, updateUser } from "./api.js";
-import { ElMessage } from "element-plus";
+import { selectUserList, insertUser, selectUserById, updateUser, batchDeleteUser } from "./api.js";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { getRoleList } from "@/views/system/role/api.js";
 
 const userRef = ref()
 const open = ref(false)
@@ -92,6 +98,7 @@ const form = ref({
   userName: null,
   sex: null,
   password: null,
+  roleId: null,
 })
 //表单校验
 const rules = ref({
@@ -100,7 +107,10 @@ const rules = ref({
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' }
-  ]
+  ],
+  roleId: [
+    { required: true, message: '请选择角色', trigger: 'change' }
+  ],
 })
 
 const handleInsert = () => {
@@ -128,6 +138,33 @@ const handleUpdate = (row) => {
     open.value = true
     title.value = '修改用户'
 
+  })
+}
+
+const handleDelete = (row) => {
+  const userId = row.userId || ids.value
+  console.log("userid////", userId);
+
+  if (userId == null) {
+    ElMessage.warning('请选择要删除的用户')
+    return
+  }
+  ElMessageBox.confirm(
+    '确认删除选中用户吗？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(() => {
+    return batchDeleteUser(userId)
+  }).then(() => {
+    ElMessage.success('删除成功')
+    getList()
+  }).catch(() => {
+    // 用户点“取消”，或接口失败（失败提示已由 request 拦截器统一弹出）。
+    // 这里必须兜住 rejection，否则控制台会报 Uncaught (in promise)
   })
 }
 
@@ -181,13 +218,17 @@ const multple = ref(true)
 //数据总数
 const total = ref(0)
 
+//角色列表数据
+const roleList = ref([])
+
 //查询数据
 const getList = () => {
-
-
   selectUserList(query.value).then(res => {
     userList.value = res.rows
     total.value = res.total
+  })
+  getRoleList().then(res => {
+    roleList.value = res.data
   })
 }
 
