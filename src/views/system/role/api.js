@@ -22,4 +22,12 @@ const selectRoleById = (id) => {
   });
 };
 
-export { getRoleList, selectRoleList, selectRoleById };
+const insertRole = (data) => {
+  return request({
+    url: "/system/role/insert",
+    method: "post",
+    data: data,
+  })
+}
+
+export { getRoleList, selectRoleList, selectRoleById, insertRole };
