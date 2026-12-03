@@ -25,6 +25,9 @@ import 'virtual:svg-icons-register'
 import VxeUIBase from 'vxe-pc-ui'
 import 'vxe-pc-ui/es/style.css'
 
+//引入自定义图标选择组件
+import IconSelect from '@/components/IconSelect'
+
 
 
 const app = createApp(App)
@@ -38,6 +41,8 @@ app.use(router)
 app.component('svg-icon', SvgIcon)
 //注册自定义分页组件
 app.component('pagination', Pagination)
+//注册自定义图标选择组件
+app.component('icon-select', IconSelect)
 //注册VxeUIBase组件库
 app.use(VxeUIBase)
 
