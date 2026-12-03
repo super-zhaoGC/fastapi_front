@@ -30,4 +30,21 @@ const insertRole = (data) => {
   })
 }
 
-export { getRoleList, selectRoleList, selectRoleById, insertRole };
+const updateRole = (data) => {
+  return request({
+    url: "/system/role/update",
+    method: "put",
+    data: data,
+  })
+}
+
+const deleteRoleById = (ids) => {
+  return request({
+    url: "/system/role/delete/" + ids,
+    method: "delete",
+
+  })
+}
+
+
+export { getRoleList, selectRoleList, selectRoleById, insertRole, updateRole, deleteRoleById };

@@ -17,10 +17,10 @@
         <el-button type="primary" plain icon="Plus" @click="handleInsert">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button :disabled="single" type="success" plain icon="Edit" @click="">修改</el-button>
+        <el-button :disabled="single" type="success" plain icon="Edit" @click="handleUpdate">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button :disabled="multple" type="danger" plain icon="Delete" @click="">删除</el-button>
+        <el-button :disabled="multple" type="danger" plain icon="Delete" @click="handleDelete">删除</el-button>
       </el-col>
     </el-row>
 
@@ -31,8 +31,10 @@
       <el-table-column prop="roleName" label="角色名称" align="center" />
       <el-table-column prop="roleSort" label="角色顺序" align="center" />
       <el-table-column label="操作" align="center" width="200">
-        <el-button link type="primary" icon="Edit" @click="">修改</el-button>
-        <el-button link type="danger" icon="Delete" @click="">删除</el-button>
+        <template #default="scope">
+          <el-button type="primary" plain icon="Edit" @click="handleUpdate(scope.row)">修改</el-button>
+          <el-button type="danger" plain icon="Delete" @click="handleDelete(scope.row)">删除</el-button>
+        </template>
       </el-table-column>
     </el-table>
 
@@ -63,8 +65,8 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import { insertRole, selectRoleList } from "./api.js";
-import { ElMessage } from "element-plus";
+import { insertRole, selectRoleList, selectRoleById, deleteRoleById, getRoleList, updateRole } from "./api.js";
+import { ElMessage, ElMessageBox } from "element-plus";
 
 //表单实例
 const roleRef = ref()
@@ -76,12 +78,15 @@ const title = ref('')
 const open = ref(false)
 
 //表单参数
-const form = ref({
+// 表单初始数据：每次新增都返回一个新对象，避免多次打开共用同一份引用
+const createEmptyForm = () => ({
   roleId: null,
   roleName: null,
   roleSort: null,
   menuIds: []
 })
+
+const form = ref(createEmptyForm())
 
 //表单校验
 const rules = ref({
@@ -95,9 +100,49 @@ const rules = ref({
 
 //新增按钮
 const handleInsert = () => {
-  form.value = { roleId: null, roleName: null, roleSort: null, menuIds: [] }
+  form.value = createEmptyForm()
   open.value = true
   title.value = '新增角色'
+}
+
+const handleUpdate = (row) => {
+  const roleId = row?.roleId ?? ids.value?.[0]
+
+  if (roleId == null) {
+    ElMessage.warning('请选择要修改的角色')
+    return
+  }
+  selectRoleById(roleId).then(res => {
+    form.value = res.data
+    open.value = true
+    title.value = '修改角色'
+  })
+}
+
+const handleDelete = (row) => {
+  const roleId = row?.roleId ?? ids.value
+
+  if (roleId == null) {
+    ElMessage.warning('请选择要删除的角色')
+    return
+  }
+  console.log('roleId', roleId);
+
+  ElMessageBox.confirm(
+    '确认删除选中角色吗？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(() => {
+    deleteRoleById(roleId).then(res => {
+      ElMessage.success('删除成功')
+      getList()
+    })
+  })
+
 }
 
 //保存按钮
@@ -106,6 +151,11 @@ const submitForm = () => {
     if (valid) {
       if (form.value.roleId != null) {
         //修改(后面章节)
+        updateRole(form.value).then(res => {
+          ElMessage.success('修改成功')
+          open.value = false
+          getList()
+        })
       } else {
         insertRole(form.value).then(res => {
           ElMessage.success('新增成功')
@@ -145,6 +195,7 @@ const ids = ref([])
 //多选时的触发方法
 const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.roleId)
+  console.log('ids', ids.value);
   single.value = selection.length != 1
   multple.value = !selection.length
 }

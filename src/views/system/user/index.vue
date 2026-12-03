@@ -53,7 +53,7 @@
     <pagination :total="total" v-model:page="query.pageNum" v-model:limit="query.pageSize" @pagination="getList" />
 
     <!--  新增或修改用户对话框  -->
-    <vxe-modal :title="title" v-model="open" width="500px" showFooter show-maximize resize>
+    <vxe-modal :title="title" v-model="open" width="500px" showFooter show-maximize resize @show="handleModalShow">
       <el-form ref="userRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="用户名" prop="userName">
           <el-input v-model="form.userName" />
@@ -84,7 +84,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, nextTick } from "vue";
+import { onMounted, ref } from "vue";
 import { selectUserList, insertUser, selectUserById, updateUser, batchDeleteUser } from "./api.js";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getRoleList } from "@/views/system/role/api.js";
@@ -93,13 +93,16 @@ const userRef = ref()
 const open = ref(false)
 const title = ref('新增用户')
 
-const form = ref({
+// 表单初始数据：每次新增都返回一个新对象，避免多次打开共用同一份引用
+const createEmptyForm = () => ({
   userId: null,
   userName: null,
   sex: null,
   password: null,
   roleId: null,
 })
+
+const form = ref(createEmptyForm())
 //表单校验
 const rules = ref({
   userName: [
@@ -114,12 +117,20 @@ const rules = ref({
 })
 
 const handleInsert = () => {
-
   title.value = '新增用户'
+  // 注意：这里不能只靠 userRef.value.resetFields() 清空。
+  // 1) vxe-modal 的默认插槽在第一次打开前不会渲染，此时 userRef 还是 undefined，
+  //    原来的 nextTick 又写在 open = true 之前，回调先于弹框渲染执行，等于空操作；
+  // 2) 弹框关闭后内容不会销毁（destroyOnClose 默认 false），el-form-item 的初始值
+  //    是「第一次挂载时」的快照，resetFields 只会还原成那份旧数据，并不等于清空。
+  // 所以直接把数据换成一份全新的空表单，保证每次新增弹框都是空的。
+  form.value = createEmptyForm()
   open.value = true
-  nextTick(() => {
-    userRef.value && userRef.value.resetFields()
-  })
+}
+
+// 弹框显示后清除上一次的校验提示（show 事件在内容渲染完成后触发，此时 el-form 已挂载）
+const handleModalShow = () => {
+  userRef.value && userRef.value.clearValidate()
 }
 
 const handleUpdate = (row) => {
@@ -131,9 +142,6 @@ const handleUpdate = (row) => {
     return
   }
   selectUserById(userId).then(res => {
-    nextTick(() => {
-      userRef.value && userRef.value.resetFields()
-    })
     form.value = res.data
     open.value = true
     title.value = '修改用户'
