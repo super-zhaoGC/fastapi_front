@@ -29,8 +29,8 @@
       <el-table-column prop="menuSort" label="排序" align="center" width="100"></el-table-column>
       <el-table-column prop="component" label="组件路径" align="center"></el-table-column>
       <el-table-column label="操作" align="center" width="200">
-        <template #default="">
-          <el-button type="primary" plain icon="edit" @click="">修改</el-button>
+        <template #default="scope">
+          <el-button type="primary" plain icon="edit" @click="handleUpdate(scope.row)">修改</el-button>
           <el-button type="danger" plain icon="delete" @click="">删除</el-button>
         </template>
       </el-table-column>
@@ -103,7 +103,7 @@
       </el-form>
       <template #footer>
         <div>
-          <el-button type="primary" @click="">保存</el-button>
+          <el-button type="primary" @click="handleSubmit">保存</el-button>
           <el-button @click="open = false">取消</el-button>
         </div>
       </template>
@@ -115,7 +115,8 @@
 <script setup>
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { onMounted, ref } from 'vue'
-import { selectMenuList } from '@/views/system/menu/api'
+import { selectMenuList, createMenu, selectMenuByMenuId, updateMenu } from '@/views/system/menu/api'
+import { ElMessage } from 'element-plus'
 
 const menuList = ref([])
 
@@ -228,6 +229,40 @@ const iconSelectRef = ref()
 const selectedIcon = (name) => {
   form.value.icon = name
 }
+
+const menuRef = ref()
+
+//修改菜单
+const handleUpdate = (row) => {
+  form.value = row
+  title.value = '修改菜单'
+  open.value = true
+  getTreeSelect()
+}
+
+
+//提交表单
+const handleSubmit = () => {
+  menuRef.value.validate((valid) => {
+    if (valid) {
+      if (form.value.menuId != null) {
+        updateMenu(form.value).then(res => {
+          ElMessage.success('更新成功')
+          open.value = false
+          getList()
+        })
+
+      } else {
+        createMenu(form.value).then(res => {
+          ElMessage.success('新增成功')
+          open.value = false
+          getList()
+        })
+      }
+    }
+  })
+}
+
 
 
 </script>
