@@ -7,7 +7,7 @@
       <app-link :to="singleItemPath">
         <el-menu-item :index="singleItemPath">
           <!-- 菜单图标：优先取子项的图标，子项没有则取父项图标 -->
-          <svg-icon :icon-class="onlyOneChild.meta.icon || (item.meta && item.meta.icon)" style="margin-left: 10px;" />
+          <svg-icon :icon-class="onlyOneChild.meta.icon || (item.meta && item.meta.icon) || ''" style="margin-left: 10px;" />
           <!-- 插槽 title：用于显示菜单项的文字标题 -->
           <template #title>
             <span style="margin-left: 2px;">{{ onlyOneChild.meta.title }}</span>
@@ -20,7 +20,7 @@
     <el-sub-menu v-else :index="resolvePath(item.path)" teleported>
       <!-- 子菜单标题区域：显示父级菜单的图标和名称 -->
       <template v-if="item.meta" #title>
-        <svg-icon :icon-class="item.meta.icon" style="margin-left: 10px;" />
+        <svg-icon :icon-class="item.meta.icon || ''" style="margin-left: 10px;" />
         <span style="margin-left: 2px;">{{ item.meta.title }}</span>
       </template>
 

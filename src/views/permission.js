@@ -1,5 +1,5 @@
 // 引入路由实例
-import router from '@/router'
+import { router } from '@/router/index.js'
 // 引入用户状态仓库，用于获取/刷新用户信息
 import useUserStore from '@/stores/modules/userStore'
 // 引入读取本地 token 的工具函数
@@ -8,6 +8,7 @@ import { getToken } from '@/utils/auth'
 import { isReLogin } from '@/utils/request'
 // 引入 Element Plus 的消息提示组件（本文件里用到 ElMessage，必须显式引入）
 import { ElMessage } from 'element-plus'
+import useRouteStore from '@/stores/modules/routerStore'
 
 // 白名单：无需登录即可访问的路由路径
 const whiteList = ["/login", "/register"]
@@ -30,6 +31,7 @@ router.beforeEach(async (to) => {
   // "getActivePinia() was called but there was no active Pinia"。
   // 放在这里则可在每次导航时拿到已激活的 store（Pinia 内部会缓存，重复调用无开销）。
   const userStore = useUserStore()
+  const routeStore = useRouteStore()
 
   // ================= 已登录（本地存在 token） =================
   if (getToken()) {
@@ -51,8 +53,17 @@ router.beforeEach(async (to) => {
         // 拉取用户信息（失败会抛出，例如 token 失效）
         await userStore.getInfo()
         isReLogin.show = false
-        // 返回 true 表示继续本次导航；旧写法这里要再 next({ path: to.path }) 跳一次
-        return true
+
+        // 拉取当前用户的动态路由，并把字符串 component 转成组件（generateRoutes 内部已完成）
+        const accessRoutes = await routeStore.generateRoutes()
+        // 动态路由必须手动注册到 router 实例，否则地址栏直接访问会 404
+        accessRoutes.forEach(route => {
+          router.addRoute(route)
+        })
+        // 关键：addRoute 之后当前这次导航仍按「旧路由表」匹配，不重新走一遍会白屏。
+        // 这里用 path（而不是 {...to}）：to 里可能带着 catch-all 路由的 name，
+        // 展开后 vue-router 会优先按 name 解析，又跳回 404 页。
+        return { path: to.fullPath, replace: true }
       } catch (err) {
         // 获取失败（token 过期/被篡改/网络异常）：清理登录态并回登录页
         isReLogin.show = false

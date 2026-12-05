@@ -29,6 +29,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column prop="userId" label="用户编号" width="180" align="center" />
       <el-table-column prop="userName" label="用户名" align="center" />
+      <el-table-column prop="roleName" label="角色" align="center" />
       <el-table-column prop="sex" label="性别" align="center">
         <template #default="scope">
           <span v-if="scope.row.sex === 0">男</span>

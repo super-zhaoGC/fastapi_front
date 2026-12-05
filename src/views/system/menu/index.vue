@@ -31,7 +31,7 @@
       <el-table-column label="操作" align="center" width="200">
         <template #default="scope">
           <el-button type="primary" plain icon="edit" @click="handleUpdate(scope.row)">修改</el-button>
-          <el-button type="danger" plain icon="delete" @click="">删除</el-button>
+          <el-button type="danger" plain icon="delete" @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -115,8 +115,8 @@
 <script setup>
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { onMounted, ref } from 'vue'
-import { selectMenuList, createMenu, selectMenuByMenuId, updateMenu } from '@/views/system/menu/api'
-import { ElMessage } from 'element-plus'
+import { selectMenuList, createMenu, selectMenuByMenuId, updateMenu, deleteMenu } from '@/views/system/menu/api'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const menuList = ref([])
 
@@ -260,6 +260,28 @@ const handleSubmit = () => {
         })
       }
     }
+  })
+}
+
+const handleDelete = (row) => {
+  const menuId = row?.menuId
+  if (menuId == null) {
+    ElMessage.warning('请选择要删除的菜单')
+    return
+  }
+  ElMessageBox.confirm(
+    '确认删除选中菜单吗？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(() => {
+    deleteMenu(menuId).then(res => {
+      ElMessage.success('删除成功')
+      getList()
+    })
   })
 }
 

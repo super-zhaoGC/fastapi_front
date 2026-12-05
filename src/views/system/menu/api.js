@@ -31,9 +31,42 @@ const updateMenu=(data)=>{
     })
 }
 
+const deleteMenu=(menuId)=>{
+    return request({
+        url:'/system/menu/delete/'+menuId,
+        method:'delete',
+    })
+}
+
+const getMenuTree=()=>{
+    return request({
+        url:'/system/menu/tree',
+        method:'get',
+    })
+}
+
+const selectRoleMenuTree=(roleId)=>{
+    return request({
+        url:'/system/menu/roleSelectTree/'+roleId,
+        method:'get',
+    })
+}
+
+const getRouters=()=>{
+    return request({
+        url:'/system/menu/getRouters',
+        method:'get',
+    })
+}
+
+
 export  {
     selectMenuList,
     createMenu,
     selectMenuByMenuId,
-    updateMenu
+    updateMenu,
+    deleteMenu,
+    selectRoleMenuTree,
+    getMenuTree,
+    getRouters
 }

@@ -8,7 +8,7 @@ import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 import App from './App.vue'
-import router from './router'
+import { router } from './router/index.js'
 import './assets/styles/index.css'
 // 只保留这一个 Pinia 实例（stores/index.js 中 createPinia 出来的那个）
 import store from './stores/index.js'
